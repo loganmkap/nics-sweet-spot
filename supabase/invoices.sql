@@ -71,21 +71,35 @@ language sql immutable set search_path = '' as $$
   select case when p < 0 then '-' else '' end || '$' || to_char(abs(p), 'FM9999990.00');
 $$;
 
+-- One small heading with a value under it, for the top of the email.
+create function private.email_fact(p_label text, p_value text) returns text
+language sql immutable set search_path = '' as $$
+  select '<td style="width:33%;padding:0 8px 0 0;vertical-align:top;font-size:15px;font-weight:bold">'
+    || '<span style="font-size:12px;letter-spacing:.5px;color:#6E524C">' || upper(p_label) || '</span><br>'
+    || private.html(p_value) || '</td>';
+$$;
+
 -- Builds the email for one invoice. p_kind is invoice, reminder or receipt.
+-- Email apps only understand simple HTML, so the layout is tables with the styles written in.
 create function private.invoice_email(v public.invoices, p_kind text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_pay public.invoice_settings;
   v_first text := split_part(v.customer_name, ' ', 1);
   v_due text := to_char(v.due_date, 'FMDay, FMMonth FMDD');
+  v_total text := private.dollars(v.total);
   v_pickup text;
-  v_ways text[] := '{}';
-  v_way text;
   v_lines text;
   v_rows text;
   v_title text;
   v_intro text;
   v_facts text[] := '{}';
+  v_top text := private.email_fact('Billed to', v.customer_name);
+  v_ways text := '';
+  v_way_rows text := '';
+  v_box text := '<div style="margin-top:20px;padding:16px 18px;border-radius:14px;background:';
+  v_label text := '<div style="font-size:12px;font-weight:bold;letter-spacing:.5px;color:#6E524C">';
+  v_display text := 'font-family:Fredoka,''Trebuchet MS'',Arial,sans-serif;';
   v_text text;
   v_html text;
   v_help text := 'Questions about this? Reply to this email, or call or text 630-432-5195.';
@@ -97,9 +111,11 @@ begin
 
   if p_kind = 'receipt' then
     v_title := 'Receipt for invoice #' || v.id;
-    v_intro := 'Thank you! Your payment of ' || private.dollars(v.total) || ' was received.';
+    v_intro := 'Thank you! Your payment of ' || v_total || ' was received.';
     v_facts := v_facts || ('Paid: ' || to_char(v.paid_on, 'FMMonth FMDD, YYYY')
       || case when v.paid_with = 'Other' then '' else ', ' || v.paid_with end);
+    v_top := v_top || private.email_fact('Paid on', to_char(v.paid_on, 'FMMon FMDD, YYYY'))
+      || case when v.paid_with = 'Other' then '' else private.email_fact('Paid with', v.paid_with) end;
   else
     if p_kind = 'reminder' then
       v_title := 'Reminder: invoice #' || v.id;
@@ -113,59 +129,93 @@ begin
       v_intro := 'Here is your invoice. Thank you for your order!';
     end if;
     v_facts := v_facts || ('Please pay by: ' || v_due);
-    if v_pay.venmo <> '' then
-      v_ways := v_ways || ('Venmo: @' || ltrim(v_pay.venmo, '@') || ' (add invoice #' || v.id || ' as the note)');
-    end if;
-    if v_pay.zelle <> '' then
-      v_ways := v_ways || ('Zelle: ' || v_pay.zelle || ' (add invoice #' || v.id || ' as the memo)');
-    end if;
-    if v_pay.cash then
-      v_ways := v_ways || 'Cash at pickup'::text;
-    end if;
+    v_top := v_top
+      || private.email_fact('Issued', to_char(
+        case when p_kind = 'reminder' then v.sent_at else now() end at time zone 'America/Chicago', 'FMMon FMDD, YYYY'))
+      || private.email_fact('Pay by', to_char(v.due_date, 'FMDy, FMMon FMDD'));
+
+    select coalesce(string_agg('- ' || w.name || ': ' || w.value, E'\n' order by w.n), ''),
+        coalesce(string_agg('<tr><td style="padding:5px 12px 5px 0;font-weight:bold">' || w.name
+          || '</td><td style="padding:5px 0;text-align:right;word-break:break-word">' || private.html(w.value)
+          || '</td></tr>', '' order by w.n), '')
+      into v_ways, v_way_rows
+      from (values
+        (1, 'Venmo', case when v_pay.venmo <> '' then '@' || ltrim(v_pay.venmo, '@') end),
+        (2, 'Zelle', nullif(v_pay.zelle, '')),
+        (3, 'Cash', case when v_pay.cash then 'At pickup' end)) w(n, name, value)
+      where w.value is not null;
   end if;
   if v_pickup is not null then
     v_facts := v_facts || ('Pickup: ' || v_pickup);
   end if;
 
-  select string_agg(l.label || ': ' || l.amount, E'\n' order by l.n),
-      string_agg('<tr><td style="padding:6px 0">' || private.html(l.label)
-        || '</td><td style="padding:6px 0;text-align:right">' || l.amount || '</td></tr>', '' order by l.n)
+  select string_agg(l.qty || ' x ' || l.name || ': ' || l.amount, E'\n' order by l.n),
+      string_agg('<tr><td style="padding:12px 12px 12px 0;border-bottom:1px solid #F3E7E3;word-break:break-word">'
+        || '<strong>' || private.html(l.name) || '</strong><br><span style="font-size:14px;color:#6E524C">'
+        || l.qty || ' &times; ' || l.price || '</span></td>'
+        || '<td style="padding:12px 0;border-bottom:1px solid #F3E7E3;text-align:right;vertical-align:top;'
+        || 'font-weight:bold;white-space:nowrap">' || l.amount || '</td></tr>', '' order by l.n)
     into v_lines, v_rows
     from (
-      select n, (i ->> 'qty') || ' x ' || (i ->> 'name') as label,
+      select n, i ->> 'qty' as qty, i ->> 'name' as name, private.dollars((i ->> 'price')::numeric) as price,
         private.dollars((i ->> 'qty')::numeric * (i ->> 'price')::numeric) as amount
       from jsonb_array_elements(v.items) with ordinality t(i, n)
     ) l;
 
   v_text := 'Hi ' || v_first || ',' || E'\n\n' || v_intro || E'\n\n'
-    || v_lines || E'\n' || 'Total: ' || private.dollars(v.total) || E'\n\n'
-    || array_to_string(v_facts, E'\n') || E'\n\n';
-  v_html := '<div style="max-width:520px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;'
-    || 'font-size:16px;line-height:1.5;color:#3A2420">'
-    || '<h1 style="margin:0 0 16px;font-size:24px;color:#B4245D">' || v_title || '</h1>'
-    || '<p>Hi ' || private.html(v_first) || ',</p><p>' || v_intro || '</p>'
-    || '<table role="presentation" style="width:100%;border-collapse:collapse;'
-    || 'border-top:1px solid #EAD9D4;border-bottom:1px solid #EAD9D4">' || v_rows
-    || '<tr><td style="padding:6px 0"><strong>Total</strong></td><td style="padding:6px 0;text-align:right">'
-    || '<strong>' || private.dollars(v.total) || '</strong></td></tr></table>'
-    || '<p>' || private.html(array_to_string(v_facts, E'\n')) || '</p>';
-  if cardinality(v_ways) > 0 then
-    v_text := v_text || 'How to pay:' || E'\n';
-    v_html := v_html || '<p style="margin-bottom:0"><strong>How to pay</strong></p><ul style="margin-top:4px">';
-    foreach v_way in array v_ways loop
-      v_text := v_text || '- ' || v_way || E'\n';
-      v_html := v_html || '<li>' || private.html(v_way) || '</li>';
-    end loop;
-    v_text := v_text || E'\n';
-    v_html := v_html || '</ul>';
-  end if;
-  if v.note <> '' and p_kind <> 'receipt' then
-    v_text := v_text || 'Note from Nic: ' || v.note || E'\n\n';
-    v_html := v_html || '<p><strong>Note from Nic:</strong> ' || private.html(v.note) || '</p>';
-  end if;
-  v_text := v_text || v_help || E'\n\n' || 'Nic''s Sweet Spot' || E'\n' || 'https://nicssweetspot.com';
-  v_html := v_html || '<p>' || v_help || '</p>'
-    || '<p><a href="https://nicssweetspot.com" style="color:#B4245D">Nic''s Sweet Spot</a></p></div>';
+    || v_lines || E'\n' || 'Total: ' || v_total || E'\n\n'
+    || array_to_string(v_facts, E'\n') || E'\n\n'
+    || case when v_ways = '' then '' else 'How to pay:' || E'\n' || v_ways || E'\n'
+      || 'Please put invoice #' || v.id || ' in the note.' || E'\n\n' end
+    || case when v.note = '' or p_kind = 'receipt' then '' else 'Note from Nic: ' || v.note || E'\n\n' end
+    || v_help || E'\n\n' || 'Nic''s Sweet Spot' || E'\n' || 'https://nicssweetspot.com';
+
+  v_html := '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    || '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    || '<meta name="color-scheme" content="light"><title>' || v_title || '</title></head>'
+    || '<body style="margin:0;padding:0;background:#F4EEEC">'
+    -- Shown next to the subject in the inbox, not in the email itself.
+    || '<div style="display:none;max-height:0;overflow:hidden">' || v_total
+    || case when p_kind = 'receipt' then ' received. Thank you!' else ', please pay by ' || v_due || '.' end || '</div>'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4EEEC">'
+    || '<tr><td align="center" style="padding:24px 12px">'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;'
+    || 'background:#FFFFFF;border-radius:22px;font-family:''Nunito Sans'',Arial,sans-serif;font-size:16px;'
+    || 'line-height:1.5;color:#3A2420;text-align:left">'
+    || '<tr><td style="padding:22px 24px;border-bottom:1px solid #F3E7E3">'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="color:#3A2420"><tr>'
+    || '<td width="68"><img src="https://nicssweetspot.com/images/apple-touch-icon.png" width="56" height="56" alt="" '
+    || 'style="display:block;border-radius:8px"></td>'
+    || '<td style="' || v_display || 'font-size:21px;font-weight:bold;line-height:1.2">Nic''s Sweet Spot</td>'
+    || '<td style="text-align:right;line-height:1.3"><span style="font-size:12px;font-weight:bold;letter-spacing:.5px;'
+    || 'color:#6E524C">' || case p_kind when 'receipt' then 'RECEIPT' when 'reminder' then 'REMINDER' else 'INVOICE' end
+    || '</span><br><span style="' || v_display || 'font-size:22px;font-weight:bold">#' || v.id || '</span></td>'
+    || '</tr></table></td></tr>'
+    || '<tr><td style="padding:24px"><p style="margin:0 0 20px">Hi ' || private.html(v_first) || ',<br>' || v_intro || '</p>'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;color:#3A2420"><tr>'
+    || v_top || '</tr></table>'
+    || '<table width="100%" cellpadding="0" cellspacing="0" style="color:#3A2420;font-size:16px">'
+    || '<tr style="font-size:12px;letter-spacing:.5px;color:#6E524C">'
+    || '<th style="padding:0 0 8px;border-bottom:2px solid #3A2420;text-align:left">ITEM</th>'
+    || '<th style="padding:0 0 8px;border-bottom:2px solid #3A2420;text-align:right">AMOUNT</th></tr>' || v_rows
+    || '<tr><td style="padding-top:14px;font-size:18px;font-weight:bold">'
+    || case when p_kind = 'receipt' then 'Total paid' else 'Total due' end || '</td>'
+    || '<td style="padding-top:10px;text-align:right;' || v_display || 'font-size:30px;font-weight:bold;line-height:1.2;'
+    || 'color:' || case when p_kind = 'receipt' then '#1F5A47' else '#B4245D' end || '">' || v_total || '</td></tr></table>'
+    || case when v_way_rows = '' then '' else v_box || '#FFF9F7;border:1px solid #EAD9D4">' || v_label || 'HOW TO PAY</div>'
+      || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0;color:#3A2420;'
+      || 'font-size:16px">' || v_way_rows || '</table><div style="font-size:14px;color:#6E524C">Please put '
+      || '<strong style="color:#3A2420">invoice #' || v.id || '</strong> in the note so Nic can match your payment.'
+      || '</div></div>' end
+    || case when v_pickup is null then '' else v_box || '#DDF0E8">' || v_label || 'PICKUP</div><strong>'
+      || private.html(v_pickup) || '</strong></div>' end
+    || case when v.note = '' or p_kind = 'receipt' then '' else v_box || '#FBE3EA">' || v_label || 'NOTE FROM NIC</div>'
+      || replace(private.html(v.note), E'\n', '<br>') || '</div>' end
+    || '</td></tr></table>'
+    || '<p style="max-width:520px;margin:18px auto 0;font-family:''Nunito Sans'',Arial,sans-serif;font-size:13px;'
+    || 'line-height:1.6;color:#6E524C;text-align:center">' || v_help
+    || '<br><a href="https://nicssweetspot.com" style="color:#B4245D">nicssweetspot.com</a></p>'
+    || '</td></tr></table></body></html>';
 
   return jsonb_build_object(
     'from', 'Nic''s Sweet Spot <orders@nicssweetspot.com>',
@@ -173,7 +223,7 @@ begin
     'reply_to', 'nicssweetspot@gmail.com',
     'subject', v_title || ' from Nic''s Sweet Spot',
     'text', v_text,
-    'html', replace(v_html, E'\n', '<br>'));
+    'html', v_html);
 end;
 $$;
 
@@ -275,7 +325,7 @@ create function public.preview_invoice(p_id bigint, p_kind text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin
   perform private.require_staff();
-  return private.invoice_email(private.invoice_for_email(p_id, p_kind), p_kind) - 'html';
+  return private.invoice_email(private.invoice_for_email(p_id, p_kind), p_kind);
 end;
 $$;
 
@@ -374,7 +424,7 @@ end;
 $$;
 
 revoke all on function private.require_staff(), private.html(text), private.dollars(numeric),
-  private.invoice_email(public.invoices, text), private.invoice_for_email(bigint, text)
+  private.email_fact(text, text), private.invoice_email(public.invoices, text), private.invoice_for_email(bigint, text)
   from public, anon, authenticated;
 revoke all on function public.save_invoice(jsonb), public.preview_invoice(bigint, text),
   public.send_invoice(bigint, text), public.check_invoice_emails(), public.pay_invoice(bigint, text, date),
