@@ -65,6 +65,7 @@
       orders = [];
       $("order-list").replaceChildren();
       document.title = "Nic's dashboard";
+      document.dispatchEvent(new CustomEvent("dashboard-close"));
       return show("login-form");
     }
     if (currentUser === user.id) return;
@@ -203,6 +204,13 @@
     row("Details", order.details || "None");
     row("Notes", order.notes || "None");
     row("Placed", new Date(order.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }));
+
+    if (order.status !== "cancelled") {
+      row("Payment", el("button", {
+        type: "button", className: "link", textContent: "Invoice this order",
+        onclick: () => document.dispatchEvent(new CustomEvent("invoice-order", { detail: order.id }))
+      }));
+    }
 
     const details = el("details", { open: Boolean(order.expanded) },
       el("summary", { textContent: "Details and contact" }), more);

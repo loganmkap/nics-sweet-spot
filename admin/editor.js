@@ -40,6 +40,7 @@
       else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("page-open", { detail: page }));
     // Unsaved typing is kept when Nic comes back to a page.
     if (db && page === "menu") {
       say("menu-message", "");

@@ -10,8 +10,8 @@
 <link rel="icon" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="../css/style.css?v=5">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="../css/style.css?v=6">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 
@@ -60,6 +60,7 @@
     </div>
     <div class="side-links">
       <button class="side-link" type="button" data-page="orders">Orders <span class="count" id="nav-count" hidden></span></button>
+      <button class="side-link" type="button" data-page="invoices">Invoices</button>
       <button class="side-link" type="button" data-page="menu">Menu &amp; prices</button>
       <button class="side-link" type="button" data-page="site">My website</button>
     </div>
@@ -82,8 +83,122 @@
     <div class="pills" id="views" role="group" aria-label="Which orders to show"></div>
     <p class="message" id="board-message" role="status" hidden></p>
     <div id="order-list" class="order-list"></div>
-    <p class="hint">Customers get an automatic email saying you got their order. Use the email link in an order to confirm it with them. Payment is handled with you directly, not online.</p>
+    <p class="hint">Customers get an automatic email saying you got their order. Use the email link in an order to confirm it with them. To ask for payment, open an order and press Invoice this order. Customers pay you directly, not online.</p>
   </main>
+
+  <main class="board" id="invoices" hidden>
+    <div class="board-head">
+      <h1>Invoices</h1>
+      <button class="btn small" id="new-invoice" type="button" disabled>+ New invoice</button>
+    </div>
+    <div class="stats">
+      <div><span>Waiting to be paid</span><strong id="inv-waiting" class="berry">$0.00</strong><span id="inv-waiting-count">0 invoices</span></div>
+      <div><span>Overdue</span><strong id="inv-overdue">$0.00</strong><span>Past the due date</span></div>
+      <div><span id="inv-month">Collected this month</span><strong id="inv-collected">$0.00</strong><span>Marked paid</span></div>
+      <div><span>Drafts to send</span><strong id="inv-drafts">0</strong><span>Customers can't see these</span></div>
+    </div>
+    <div class="pills" id="invoice-views" role="group" aria-label="Which invoices to show"></div>
+    <p class="message" id="invoice-message" role="status" hidden></p>
+    <p class="nothing" id="invoice-none">Loading your invoices…</p>
+    <table class="invoice-table" id="invoice-table" hidden>
+      <thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Sent</th><th scope="col">Due</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+      <tbody id="invoice-rows"></tbody>
+    </table>
+    <form id="ways-form" class="sheet">
+      <h2>How customers can pay</h2>
+      <p class="hint">Shown on every invoice. Leave a box empty to leave it out. Customers pay you directly, then you press Mark paid.</p>
+      <div class="fields">
+        <label class="field">Venmo name
+          <input id="way-venmo" type="text" maxlength="41" pattern="@?[A-Za-z0-9_\-]{2,40}" title="Your Venmo name, such as @nic-sweets" placeholder="@your-name" autocomplete="off">
+        </label>
+        <label class="field">Zelle phone or email
+          <input id="way-zelle" type="text" maxlength="80" autocomplete="off">
+        </label>
+      </div>
+      <label class="check"><input id="way-cash" type="checkbox"> Cash at pickup</label>
+      <p class="message" id="ways-message" role="status" hidden></p>
+      <button class="btn small" id="ways-save" type="submit" disabled>Save</button>
+    </form>
+    <p class="hint">An invoice made from an order has the same number as the order.</p>
+  </main>
+
+  <dialog id="invoice-dialog" class="wide-dialog" aria-labelledby="edit-title">
+    <form id="invoice-form">
+      <h2 id="edit-title">New invoice</h2>
+      <label class="field" id="invoice-order-field">Start from an order
+        <select id="invoice-order"></select>
+      </label>
+      <div class="fields">
+        <label class="field">Customer's name
+          <input id="invoice-name" type="text" maxlength="80" autocomplete="off" required>
+        </label>
+        <label class="field">Customer's email
+          <input id="invoice-email" type="email" maxlength="120" autocomplete="off" required>
+        </label>
+      </div>
+      <fieldset class="lines">
+        <legend>Items</legend>
+        <div class="line line-head" aria-hidden="true"><span>Item</span><span>Qty</span><span>Price each</span><span></span></div>
+        <div id="invoice-lines"></div>
+        <div class="line-foot">
+          <button class="link" id="add-line" type="button">+ Add an item</button>
+          <strong>Total <span id="invoice-total">$0.00</span></strong>
+        </div>
+        <p class="hint">For a discount, add an item with a minus price, such as -5.</p>
+      </fieldset>
+      <label class="field">Pay by
+        <input id="invoice-due" type="date" required>
+      </label>
+      <label class="field">Note to the customer (optional)
+        <textarea id="invoice-note" rows="2" maxlength="400"></textarea>
+      </label>
+      <p class="message" id="edit-message" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn small" id="invoice-save-send" type="submit">Save and preview email</button>
+        <button class="btn ghost small" id="invoice-save" type="submit">Save</button>
+        <button class="btn ghost small" id="invoice-cancel" type="button">Close</button>
+        <button class="link" id="invoice-remove" type="button">Delete this draft</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="send-dialog" aria-labelledby="send-title">
+    <div class="dialog-body">
+      <h2 id="send-title">Send invoice</h2>
+      <p class="send-head"><strong>To:</strong> <span id="send-to"></span><br><strong>Subject:</strong> <span id="send-subject"></span></p>
+      <div class="send-text" id="send-text" tabindex="0" role="region" aria-label="Email preview"></div>
+      <p class="message" id="send-message" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn small" id="send-now" type="button">Send invoice</button>
+        <button class="btn ghost small" id="send-cancel" type="button">Not yet</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="paid-dialog" aria-labelledby="paid-title">
+    <form id="paid-form">
+      <h2 id="paid-title">Mark paid</h2>
+      <p id="paid-amount"></p>
+      <fieldset>
+        <legend>Paid with</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="paid-with" value="Venmo" required>Venmo</label>
+          <label class="pill"><input type="radio" name="paid-with" value="Zelle">Zelle</label>
+          <label class="pill"><input type="radio" name="paid-with" value="Cash">Cash</label>
+          <label class="pill"><input type="radio" name="paid-with" value="Other">Other</label>
+        </div>
+      </fieldset>
+      <label class="field">Date paid
+        <input id="paid-on" type="date" required>
+      </label>
+      <label class="check"><input id="paid-receipt" type="checkbox" checked> <span id="paid-receipt-to">Email a receipt</span></label>
+      <p class="message" id="paid-message" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn small" id="paid-save" type="submit">Mark paid</button>
+        <button class="btn ghost small" id="paid-cancel" type="button">Close</button>
+      </div>
+    </form>
+  </dialog>
 
   <main class="board" id="menu" hidden>
     <div class="board-head">
@@ -207,10 +322,11 @@
   </dialog>
 </div>
 
-<script src="../js/settings.js?v=5"></script>
-<script src="vendor/supabase.js?v=5"></script>
-<!-- editor.js must load before admin.js, which tells it when Nic is signed in -->
-<script src="editor.js?v=5"></script>
-<script src="admin.js?v=5"></script>
+<script src="../js/settings.js?v=6"></script>
+<script src="vendor/supabase.js?v=6"></script>
+<!-- These must load before admin.js, which tells them when Nic is signed in -->
+<script src="editor.js?v=6"></script>
+<script src="invoices.js?v=6"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>
