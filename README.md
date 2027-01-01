@@ -52,6 +52,8 @@ Totals are estimates sent by the customer's browser, so check them before confir
 
 ### Order alerts
 
+Run `supabase/email-design.sql` first. It holds the design every email shares.
+
 `supabase/order-alerts.sql` emails everyone in `staff` when an order arrives, through [Resend](https://resend.com).
 Save the Resend API key in Supabase under Integrations > Vault with the name `resend_api_key`.
 Emails come from `orders@nicssweetspot.com`, so the domain must stay verified in Resend. Its DNS records are
