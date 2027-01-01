@@ -1,5 +1,6 @@
-(function () {
+window.SITE_READY.then(function () {
   const site = window.SITE;
+  const money = window.money;
   const $ = (id) => document.getElementById(id);
   const DATES_SHOWN = 12;
   const items = site.menu.filter((m) => m.available);
@@ -30,7 +31,7 @@
     chosen().map((l) =>
       el("div", { className: "line" },
         el("span", { textContent: l.label }),
-        el("strong", { textContent: "$" + l.amount })
+        el("strong", { textContent: money(l.amount) })
       )
     );
 
@@ -81,12 +82,16 @@
         item.photo ? el("img", { src: item.photo, alt: "" }) : el("div", { className: "blank" }),
         el("div", { className: "info" },
           el("strong", { textContent: item.name }),
-          el("span", { textContent: "$" + item.price + (item.unit === "each" ? " each" : " per " + item.unit) })
+          el("span", { textContent: money(item.price) + (item.unit === "each" ? " each" : " per " + item.unit) })
         ),
         el("div", { className: "stepper" }, minus, count, plus)
       )
     );
   });
+
+  if (!items.length) {
+    $("treats").append(el("p", { className: "hint", textContent: "Everything is sold out right now. Please check back soon." }));
+  }
 
   site.themes.forEach((theme) => {
     $("themes").append(
@@ -114,6 +119,9 @@
     );
     $("dates").append(d.button);
   });
+  if (!dates.some((d) => !d.full)) {
+    $("dates").before(el("p", { className: "hint", textContent: "No pickup days are open right now. Please check back soon." }));
+  }
   $("more-dates").onclick = () => {
     state.allDates = true;
     update();
@@ -139,7 +147,7 @@
     $("more-dates").hidden = state.allDates || dates.length <= DATES_SHOWN;
     $("lines").replaceChildren(...lineRows());
     $("empty").hidden = chosen().length > 0;
-    $("total").textContent = "$" + total();
+    $("total").textContent = money(total());
     $("sum-theme").textContent = state.theme;
     $("sum-pickup").textContent = state.date ? state.date.label : "Not chosen yet";
     showError("");
@@ -153,8 +161,8 @@
     return [
       "NEW ORDER",
       "",
-      ...chosen().map((l) => l.label + ": $" + l.amount),
-      "Estimated total: $" + total(),
+      ...chosen().map((l) => l.label + ": " + money(l.amount)),
+      "Estimated total: " + money(total()),
       "",
       "Theme: " + state.theme,
       "Details: " + (value("details") || "None"),
@@ -202,11 +210,14 @@
           pickup_time: $("time").value,
           items: items
             .filter((i) => state.qty[i.id] > 0)
-            .map((i) => ({ name: i.name, unit: i.unit, price: i.price, qty: state.qty[i.id] }))
+            .map((i) => ({ id: i.id, price: i.price, qty: state.qty[i.id] }))
         }
       })
     });
-    if (!response.ok) throw new Error("Order was not saved");
+    if (!response.ok) {
+      const reply = await response.json().catch(() => ({}));
+      throw new Error(reply.message || "Order was not saved");
+    }
     return response.json();
   }
 
@@ -222,7 +233,7 @@
     );
     $("done-lines").replaceChildren(...lineRows());
     $("done-meta").textContent = state.theme + " theme · Pickup " + state.date.label;
-    $("done-total").textContent = "$" + total();
+    $("done-total").textContent = money(total());
     $("email-actions").hidden = !byEmail;
     $("order-view").hidden = true;
     $("done-view").hidden = false;
@@ -259,7 +270,10 @@
       const number = site.backend.url ? await saveOrder() : await sendToForm();
       showDone(false, number);
     } catch (err) {
-      showError("Your order didn't go through. Please try again, or call or text Nic at " + site.contact.phone + ".");
+      showError({
+        MENU_CHANGED: "The menu or prices just changed. Reload this page to see them, then send your order again.",
+        DATE_UNAVAILABLE: "That pickup day is no longer open. Reload this page to see the open days."
+      }[err.message] || "Your order didn't go through. Please try again, or call or text Nic at " + site.contact.phone + ".");
     } finally {
       $("submit").disabled = false;
       $("submit").textContent = "Send my order";
@@ -289,4 +303,4 @@
 
   ["name", "email"].forEach((id) => $(id).addEventListener("input", () => showError("")));
   update();
-})();
+});

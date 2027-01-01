@@ -31,8 +31,15 @@
     $("c-facebook").hidden = false;
   }
 
-  // Menu
-  site.menu.forEach((item) => {
+  // Menu, once the latest prices are in
+  window.SITE_READY.then(() => {
+    site.menu.forEach(showItem);
+    // The menu changes the page height, so go back to the linked section.
+    const target = location.hash.length > 1 && $(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  });
+
+  function showItem(item) {
     const card = el(item.available ? "a" : "div", {
       className: "menu-card" + (item.available ? "" : " sold-out")
     });
@@ -44,7 +51,7 @@
         : el("div", { className: "no-photo", textContent: "Photo coming soon" })
     );
 
-    const price = "$" + item.price + (item.unit === "each" ? " each" : " / " + item.unit);
+    const price = window.money(item.price) + (item.unit === "each" ? " each" : " / " + item.unit);
     card.append(
       el("div", { className: "body" },
         el("div", { className: "row" },
@@ -55,7 +62,7 @@
       )
     );
     $("menu-grid").append(card);
-  });
+  }
 
   // Gallery
   function showPhotos(tag) {
