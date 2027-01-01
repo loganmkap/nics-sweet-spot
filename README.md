@@ -32,3 +32,20 @@ Edit `js/settings.js` for the banner, prices, sold-out items, themes, pickup day
 With `orderFormUrl` empty, the order page opens an email to Nic with the order filled in, and the customer presses Send. To have orders sent straight from the page, create a form with a service such as Formspree and paste its address into `orderFormUrl`.
 
 GitHub Pages can't store orders, so the page doesn't count bookings. When a day fills up, add it to `fullDates`.
+
+## Nic's login and saved orders
+
+The dashboard is at `/admin/`. It uses [Supabase](https://supabase.com) for the login and the database.
+No payment is taken online.
+
+To connect it:
+
+1. Create a Supabase project and run `supabase/setup.sql` once in its SQL editor.
+2. In Authentication, turn off new sign-ups. Set the site URL to `https://nicssweetspot.com/admin/`
+   and add that address to the redirect URLs.
+3. Invite Nic by email, then add that user's ID to the `staff` table. Only people in `staff` can see orders.
+4. In `js/settings.js`, fill in `backend.url` and `backend.key` with the project URL and the
+   **publishable** key. Never use a secret key there: everyone can read that file.
+
+Totals are estimates sent by the customer's browser, so check them before confirming an order.
+`admin/vendor/supabase.js` is supabase-js 2.121.0.
