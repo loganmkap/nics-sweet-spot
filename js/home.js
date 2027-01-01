@@ -38,7 +38,7 @@
     site.menu.forEach(showItem);
     // The menu changes the page height, so go back to the linked section.
     const target = location.hash.length > 1 && $(location.hash.slice(1));
-    if (target) target.scrollIntoView();
+    if (target) target.scrollIntoView({ behavior: "instant" });
   });
 
   function showItem(item) {
