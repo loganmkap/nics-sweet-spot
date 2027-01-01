@@ -36,7 +36,7 @@ begin
       'Authorization', 'Bearer ' || btrim(v_key),
       'Idempotency-Key', 'order-' || new.id),
     body := jsonb_build_object(
-      'from', 'Nic''s Sweet Spot <onboarding@resend.dev>',
+      'from', 'Nic''s Sweet Spot <orders@nicssweetspot.com>',
       'to', v_to,
       'subject', 'New order #' || new.id || ' for ' || to_char(new.pickup_date, 'FMDy, FMMon FMDD'),
       'text', 'New order #' || new.id || ' from ' || new.customer_name || E'\n\n'
