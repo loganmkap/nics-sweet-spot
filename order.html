@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place an order | Nic's Sweet Spot</title>
+<meta name="description" content="Order hand-decorated cookies and cupcakes from Nic's Sweet Spot. Pick your treats, theme and pickup day.">
+<meta name="theme-color" content="#B4245D">
+<link rel="icon" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="images/logo.jpg" alt="" width="64" height="64">
+      Nic's Sweet Spot
+    </a>
+    <a href="index.html" style="color:inherit;font-weight:700">Back to the site</a>
+  </div>
+</header>
+
+<main class="wrap order" id="order-view">
+  <h1>Place an order</h1>
+  <p class="lede">Nothing is charged now — Nic reviews every order and confirms your total by email.</p>
+
+  <form class="order-layout" id="order-form" novalidate>
+    <div class="order-main">
+      <section class="panel" aria-labelledby="h-treats">
+        <h2 id="h-treats">1. Choose your treats</h2>
+        <div id="treats"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-theme">
+        <h2 id="h-theme">2. Pick a theme</h2>
+        <div class="pills" id="themes" role="group" aria-labelledby="h-theme"></div>
+        <label class="field">
+          Colors, names or details to include
+          <textarea id="details" rows="3" maxlength="400" placeholder="e.g. Pink and gold, write EMMA on the big heart, 1st birthday"></textarea>
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-pickup">
+        <h2 id="h-pickup">3. Pickup day</h2>
+        <p class="hint">Pickup is local. Nic confirms your day and sends the address by email.</p>
+        <div class="dates" id="dates" role="group" aria-labelledby="h-pickup"></div>
+        <button class="btn ghost small more-dates" id="more-dates" type="button">Show more dates</button>
+        <label class="field narrow">
+          Pickup time
+          <select id="time"></select>
+        </label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-info">
+        <h2 id="h-info">4. Your info</h2>
+        <div class="fields">
+          <label class="field">
+            Name
+            <input id="name" type="text" autocomplete="name" maxlength="80" placeholder="First and last name" required>
+          </label>
+          <label class="field">
+            Email
+            <input id="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" required>
+          </label>
+          <label class="field">
+            Phone (for pickup texts)
+            <input id="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(630) 555-0100">
+          </label>
+        </div>
+        <label class="field">
+          Anything else Nic should know?
+          <textarea id="notes" rows="2" maxlength="400" placeholder="Allergies, delivery questions, how you heard about us…"></textarea>
+        </label>
+        <label class="trap" aria-hidden="true">Leave this blank<input id="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </section>
+    </div>
+
+    <aside class="summary" aria-label="Order summary">
+      <h2>Your order</h2>
+      <p id="empty" class="hint">Nothing added yet — use the + buttons to add treats.</p>
+      <div class="lines" id="lines"></div>
+      <div class="meta">
+        <div class="line"><span>Theme</span><strong id="sum-theme"></strong></div>
+        <div class="line"><span>Pickup</span><strong id="sum-pickup"></strong></div>
+      </div>
+      <div class="total"><span>Estimated total</span><output id="total">$0</output></div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn" id="submit" type="submit">Send my order</button>
+      <p class="fine" id="send-note"></p>
+    </aside>
+  </form>
+</main>
+
+<main class="wrap done" id="done-view" hidden>
+  <div class="check">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div>
+  <h1 id="done-title" tabindex="-1"></h1>
+  <p id="done-text"></p>
+  <div class="receipt">
+    <div class="lines" id="done-lines"></div>
+    <div class="line meta"><span id="done-meta"></span><strong id="done-total"></strong></div>
+  </div>
+  <div class="actions" id="email-actions" hidden>
+    <a class="btn" id="open-email" href="#">Open the email</a>
+    <button class="btn ghost" id="copy-order" type="button">Copy my order</button>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="index.html">Back to the site</a>
+    <button class="btn ghost" id="again" type="button">Place another order</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>These products are produced in a home kitchen, not inspected by a health department, that may also process common food allergens.</p>
+  </div>
+</footer>
+
+<script src="js/settings.js"></script>
+<script src="js/order.js"></script>
+</body>
+</html>
