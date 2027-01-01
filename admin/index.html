@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Nic's dashboard</title>
+<link rel="icon" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<main class="gate" id="gate">
+  <div class="gate-card">
+    <img src="../images/logo.jpg" alt="Nic's Sweet Spot" width="96" height="96">
+    <p id="loading" class="hint">Loading…</p>
+
+    <form id="login-form" hidden>
+      <h1>Hi, Nic!</h1>
+      <label class="field">Email
+        <input id="login-email" type="email" autocomplete="username" required>
+      </label>
+      <label class="field">Password
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn" type="submit">Sign in</button>
+      <button class="link" id="forgot" type="button">Forgot your password?</button>
+    </form>
+
+    <form id="password-form" hidden>
+      <h1>Choose a password</h1>
+      <input type="text" id="password-user" autocomplete="username" hidden>
+      <label class="field">New password (at least 12 characters)
+        <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
+      </label>
+      <button class="btn" type="submit">Save password</button>
+    </form>
+
+    <div id="no-access" hidden>
+      <h1>No access</h1>
+      <p class="hint">This account isn't set up to see orders.</p>
+      <button class="btn ghost" data-sign-out type="button">Sign out</button>
+    </div>
+
+    <p class="message" id="gate-message" role="status" hidden></p>
+    <a href="../index.html">Back to the website</a>
+  </div>
+</main>
+
+<div class="dash" id="dash" hidden>
+  <nav class="side" aria-label="Dashboard">
+    <div class="side-brand">
+      <img src="../images/logo.jpg" alt="" width="48" height="48">
+      <div><strong>Sweet Spot</strong><span>Hi, Nic!</span></div>
+    </div>
+    <a class="side-link" href="#orders" aria-current="page">Orders <span class="count" id="nav-count" hidden></span></a>
+    <div class="side-foot">
+      <a href="../index.html">View my website</a>
+      <button class="link" data-sign-out type="button">Sign out</button>
+    </div>
+  </nav>
+
+  <main class="board" id="orders">
+    <div class="board-head">
+      <h1>Orders</h1>
+      <button class="btn ghost small" id="refresh" type="button">Refresh</button>
+    </div>
+    <div class="stats">
+      <div><span>Need a reply</span><strong id="stat-new" class="berry">0</strong></div>
+      <div><span>Pickups in the next 7 days</span><strong id="stat-week">0</strong></div>
+      <div><span>Open order total (estimated)</span><strong id="stat-total">$0</strong></div>
+    </div>
+    <div class="pills" id="views" role="group" aria-label="Which orders to show"></div>
+    <p class="message" id="board-message" role="status" hidden></p>
+    <div id="order-list" class="order-list"></div>
+    <p class="hint">Customers aren't emailed automatically yet. Use the email link in an order to confirm it. Payment is handled with you directly, not online.</p>
+  </main>
+</div>
+
+<script src="../js/settings.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
