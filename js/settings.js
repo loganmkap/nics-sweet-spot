@@ -34,7 +34,7 @@ window.SITE = {
   },
 
   /*
-    The menu. SAMPLE PRICES: set the real ones before launch.
+    The menu and prices.
       unit      dozen, each, tray or box
       step      how many the + button adds
       available false marks it sold out and removes it from the order page
