@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Nic's dashboard</title>
 <link rel="icon" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../css/style.css?v=2">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 
@@ -60,7 +60,7 @@
     </div>
     <div class="side-links">
       <button class="side-link" type="button" data-page="orders">Orders <span class="count" id="nav-count" hidden></span></button>
-      <button class="side-link" type="button" data-page="menu">Menu and prices</button>
+      <button class="side-link" type="button" data-page="menu">Menu &amp; prices</button>
       <button class="side-link" type="button" data-page="pickup">Pickup days</button>
     </div>
     <div class="side-foot">
@@ -82,18 +82,53 @@
     <div class="pills" id="views" role="group" aria-label="Which orders to show"></div>
     <p class="message" id="board-message" role="status" hidden></p>
     <div id="order-list" class="order-list"></div>
-    <p class="hint">Customers aren't emailed automatically yet. Use the email link in an order to confirm it. Payment is handled with you directly, not online.</p>
+    <p class="hint">Customers get an automatic email saying you got their order. Use the email link in an order to confirm it with them. Payment is handled with you directly, not online.</p>
   </main>
 
   <main class="board" id="menu" hidden>
-    <h1>Menu and prices</h1>
-    <p class="hint">Changes show on your website as soon as you save. Orders you already have keep their old prices.</p>
-    <form id="menu-form" class="sheet">
-      <div id="menu-rows"></div>
-      <p class="message" id="menu-message" role="status" hidden></p>
-      <button class="btn small" id="menu-save" type="submit">Save menu</button>
-    </form>
+    <div class="board-head">
+      <h1>Menu &amp; prices</h1>
+      <button class="btn small" id="add-treat" type="button" disabled>+ Add a treat</button>
+    </div>
+    <p class="message" id="menu-message" role="status" hidden></p>
+    <div class="treat-list" id="menu-rows"><p class="nothing">Loading your menu…</p></div>
+    <p class="hint">Changes save right away. Turning a treat off marks it sold out on your home page and takes it off the order page — handy when you are booked up.</p>
+    <input id="row-photo" type="file" accept="image/*" aria-label="Choose a photo" hidden>
   </main>
+
+  <dialog id="treat-dialog" aria-labelledby="treat-title">
+    <form id="treat-form">
+      <h2 id="treat-title">Add a treat</h2>
+      <label class="field">Name
+        <input id="treat-name" type="text" maxlength="60" required>
+      </label>
+      <label class="field">Description
+        <textarea id="treat-description" rows="2" maxlength="200"></textarea>
+      </label>
+      <div class="fields">
+        <label class="field">Price in dollars
+          <input id="treat-price" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" required>
+        </label>
+        <label class="field">Sold by
+          <select id="treat-unit">
+            <option value="dozen">Dozen</option>
+            <option value="each">Each</option>
+            <option value="tray">Tray</option>
+            <option value="box">Box</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">Photo (optional)
+        <input id="treat-photo" type="file" accept="image/*">
+      </label>
+      <p class="message" id="treat-message" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn small" id="treat-save" type="submit">Save</button>
+        <button class="btn ghost small" id="treat-cancel" type="button">Cancel</button>
+        <button class="link" id="treat-remove" type="button">Remove this treat</button>
+      </div>
+    </form>
+  </dialog>
 
   <main class="board" id="pickup" hidden>
     <h1>Pickup days</h1>
@@ -127,10 +162,10 @@
   </main>
 </div>
 
-<script src="../js/settings.js"></script>
-<script src="vendor/supabase.js"></script>
+<script src="../js/settings.js?v=2"></script>
+<script src="vendor/supabase.js?v=2"></script>
 <!-- editor.js must load before admin.js, which tells it when Nic is signed in -->
-<script src="editor.js"></script>
-<script src="admin.js"></script>
+<script src="editor.js?v=2"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>
