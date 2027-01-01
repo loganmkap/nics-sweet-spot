@@ -1,5 +1,6 @@
 -- Invoices Nic creates, emails and marks paid in the dashboard. Nothing is paid online.
 -- Run after customer-confirmations.sql: it uses the same Resend key and sender.
+-- The email uses the shared pieces in email-design.sql.
 -- Staff can read invoices. Every change goes through the functions below.
 
 create table public.invoice_settings (
@@ -59,24 +60,6 @@ begin
     raise exception 'Not allowed' using errcode = '42501';
   end if;
 end;
-$$;
-
-create function private.html(p text) returns text
-language sql immutable set search_path = '' as $$
-  select replace(replace(replace(replace(p, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;');
-$$;
-
-create function private.dollars(p numeric) returns text
-language sql immutable set search_path = '' as $$
-  select case when p < 0 then '-' else '' end || '$' || to_char(abs(p), 'FM9999990.00');
-$$;
-
--- One small heading with a value under it, for the top of the email.
-create function private.email_fact(p_label text, p_value text) returns text
-language sql immutable set search_path = '' as $$
-  select '<td style="width:33%;padding:0 8px 0 0;vertical-align:top;font-size:15px;font-weight:bold">'
-    || '<span style="font-size:12px;letter-spacing:.5px;color:#6E524C">' || upper(p_label) || '</span><br>'
-    || private.html(p_value) || '</td>';
 $$;
 
 -- Builds the email for one invoice. p_kind is invoice, reminder or receipt.
@@ -423,8 +406,7 @@ begin
 end;
 $$;
 
-revoke all on function private.require_staff(), private.html(text), private.dollars(numeric),
-  private.email_fact(text, text), private.invoice_email(public.invoices, text), private.invoice_for_email(bigint, text)
+revoke all on function private.require_staff(), private.invoice_email(public.invoices, text), private.invoice_for_email(bigint, text)
   from public, anon, authenticated;
 revoke all on function public.save_invoice(jsonb), public.preview_invoice(bigint, text),
   public.send_invoice(bigint, text), public.check_invoice_emails(), public.pay_invoice(bigint, text, date),

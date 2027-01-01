@@ -17,7 +17,6 @@ declare
   v_total text := '$' || to_char(new.estimated_total, 'FM999990.00');
   v_theme text := '';
   v_lines text;
-  v_rows text;
   v_note text := 'This is not a final confirmation yet. Nic reviews every order and will email you to '
     || 'confirm your total and pickup details. No payment has been taken.';
   v_help text := 'Need to change something, or have an allergy to mention? Reply to this email, '
@@ -45,16 +44,10 @@ begin
     v_theme := new.theme;
   end if;
 
-  select string_agg(l.label || ': ' || l.amount, E'\n'),
-      string_agg('<tr><td style="padding:6px 0">' || replace(replace(l.label, '&', '&amp;'), '<', '&lt;')
-        || '</td><td style="padding:6px 0;text-align:right">' || l.amount || '</td></tr>', '')
-    into v_lines, v_rows
-    from (
-      select (i ->> 'qty') || ' x ' || (i ->> 'name')
-          || case when i ->> 'unit' = 'dozen' then ' (dozen)' else '' end as label,
-        '$' || to_char((i ->> 'qty')::numeric * (i ->> 'price')::numeric, 'FM999990.00') as amount
-      from jsonb_array_elements(new.items) i
-    ) l;
+  select string_agg((i ->> 'qty') || ' x ' || (i ->> 'name')
+      || case when i ->> 'unit' = 'dozen' then ' (dozen)' else '' end || ': '
+      || private.dollars((i ->> 'qty')::numeric * (i ->> 'price')::numeric), E'\n')
+    into v_lines from jsonb_array_elements(new.items) i;
 
   perform net.http_post(
     url := 'https://api.resend.com/emails',
@@ -74,19 +67,18 @@ begin
         || case when v_theme = '' then '' else 'Theme: ' || v_theme || E'\n' end || E'\n'
         || v_note || E'\n\n' || v_help || E'\n\n'
         || 'Nic''s Sweet Spot' || E'\n' || 'https://nicssweetspot.com' || E'\n\n' || v_ignore,
-      'html', '<div style="max-width:520px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;'
-        || 'font-size:16px;line-height:1.5;color:#3A2420">'
-        || '<h1 style="margin:0 0 16px;font-size:24px;color:#B4245D">Thank you, ' || v_first || '!</h1>'
-        || '<p>We got your order <strong>#' || new.id || '</strong>.</p>'
-        || '<table role="presentation" style="width:100%;border-collapse:collapse;'
-        || 'border-top:1px solid #EAD9D4;border-bottom:1px solid #EAD9D4">' || v_rows
-        || '<tr><td style="padding:6px 0"><strong>Estimated total</strong></td>'
-        || '<td style="padding:6px 0;text-align:right"><strong>' || v_total || '</strong></td></tr></table>'
-        || '<p><strong>Pickup:</strong> ' || v_when
-        || case when v_theme = '' then '' else '<br><strong>Theme:</strong> ' || v_theme end || '</p>'
-        || '<p>' || v_note || '</p><p>' || v_help || '</p>'
-        || '<p><a href="https://nicssweetspot.com" style="color:#B4245D">Nic''s Sweet Spot</a></p>'
-        || '<p style="font-size:13px;color:#6E524C">' || v_ignore || '</p></div>'),
+      'html', private.email_page('We got your order #' || new.id, 'Order', new.id,
+        'Thank you! Estimated total ' || v_total || ', pickup ' || v_when || '.',
+        '<p style="margin:0 0 6px;font-family:Fredoka,''Trebuchet MS'',Arial,sans-serif;font-size:24px;'
+          || 'font-weight:bold;line-height:1.2;color:#B4245D">We got your order!</p>'
+          || '<p style="margin:0 0 24px">Hi ' || private.html(v_first) || ', thank you for ordering. Here is what you asked for.</p>'
+          || private.email_items(new.items, new.estimated_total)
+          || private.email_box('What happens next', v_note, '#FFF9F7;border:1px solid #EAD9D4')
+          || private.email_box('Pickup', '<strong>' || private.html(v_when) || '</strong>', '#DDF0E8')
+          || case when v_theme = '' then ''
+            else private.email_box('Theme', '<strong>' || private.html(v_theme) || '</strong>', '#FBE3EA') end,
+        v_help || '<br>' || v_ignore
+          || '<br><a href="https://nicssweetspot.com" style="color:#B4245D">nicssweetspot.com</a>')),
     timeout_milliseconds := 10000);
   return null;
 exception when others then
