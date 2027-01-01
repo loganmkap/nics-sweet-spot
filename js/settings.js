@@ -24,6 +24,16 @@ window.SITE = {
   orderFormUrl: "",
 
   /*
+    Nic's login and saved orders (Supabase). Both values are safe to be public.
+    NEVER put a secret key (sb_secret_... or service_role) here.
+    While these are "", orders go by email as described above.
+  */
+  backend: {
+    url: "https://xyclienxirezpwrxhyaz.supabase.co",
+    key: "sb_publishable_T0nkiQHyrS2sRWie6iHI6A_Mme1i6RP"
+  },
+
+  /*
     The menu. SAMPLE PRICES: set the real ones before launch.
       unit      dozen, each, tray or box
       step      how many the + button adds

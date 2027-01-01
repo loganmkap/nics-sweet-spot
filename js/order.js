@@ -185,7 +185,32 @@
     if (!response.ok || String(reply.success) === "false") throw new Error("Order was not accepted");
   }
 
-  function showDone(byEmail) {
+  // Saves the order in Nic's dashboard and returns its number.
+  async function saveOrder() {
+    const response = await fetch(site.backend.url + "/rest/v1/rpc/place_order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: site.backend.key },
+      body: JSON.stringify({
+        p_order: {
+          name: value("name"),
+          email: value("email"),
+          phone: value("phone"),
+          theme: state.theme,
+          details: value("details"),
+          notes: value("notes"),
+          pickup_date: state.date.id,
+          pickup_time: $("time").value,
+          items: items
+            .filter((i) => state.qty[i.id] > 0)
+            .map((i) => ({ name: i.name, unit: i.unit, price: i.price, qty: state.qty[i.id] }))
+        }
+      })
+    });
+    if (!response.ok) throw new Error("Order was not saved");
+    return response.json();
+  }
+
+  function showDone(byEmail, number) {
     const first = value("name").split(/\s+/)[0];
     const strong = (text) => el("strong", { textContent: text });
     $("done-title").textContent = byEmail ? "One last step, " + first + "!" : "Thank you, " + first + "!";
@@ -193,7 +218,7 @@
       ...(byEmail
         ? ["Your order is written up in an email to Nic. ", strong("Press Send in your email app"),
            " to place it. If no email opened, copy your order and send it to ", strong(site.contact.email), "."]
-        : ["Your order is in. Nic will confirm your total and pickup details at ", strong(value("email")), "."])
+        : [number ? "Order #" + number + " is in. Nic will confirm your total and pickup details at " : "Your order is in. Nic will confirm your total and pickup details at ", strong(value("email")), "."])
     );
     $("done-lines").replaceChildren(...lineRows());
     $("done-meta").textContent = state.theme + " theme · Pickup " + state.date.label;
@@ -205,9 +230,9 @@
     $("done-title").focus();
   }
 
-  $("send-note").textContent = site.orderFormUrl
-    ? "Your order goes straight to Nic. Nothing is charged today."
-    : "This opens an email to Nic with your order filled in. Press Send there to place it.";
+  $("send-note").textContent = site.backend.url || site.orderFormUrl
+    ? "Your order goes straight to Nic. No payment is taken online."
+    : "No payment is taken online. This opens an email to Nic with your order filled in. Press Send there to place it.";
 
   $("order-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -218,7 +243,7 @@
     if (!/^\S+@\S+\.\S+$/.test(value("email"))) return showError("Add a valid email so Nic can confirm your order.", "email");
     showError("");
 
-    if (!site.orderFormUrl) {
+    if (!site.backend.url && !site.orderFormUrl) {
       const link = "mailto:" + site.contact.email +
         "?subject=" + encodeURIComponent(subject()) +
         "&body=" + encodeURIComponent(orderText().replace(/\n/g, "\r\n"));
@@ -231,8 +256,8 @@
     $("submit").disabled = true;
     $("submit").textContent = "Sending…";
     try {
-      await sendToForm();
-      showDone(false);
+      const number = site.backend.url ? await saveOrder() : await sendToForm();
+      showDone(false, number);
     } catch (err) {
       showError("Your order didn't go through. Please try again, or call or text Nic at " + site.contact.phone + ".");
     } finally {
