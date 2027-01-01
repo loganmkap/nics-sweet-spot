@@ -62,6 +62,9 @@ It stops after 3 emails per address or 40 in total in a day.
 
 ### Editing the menu and pickup days
 
-Run `supabase/site-editing.sql` after `setup.sql`. Nic then changes prices, sold-out items and pickup
-days in the dashboard, and `js/live.js` loads them on the website. The values in `js/settings.js` are
-only a backup. To add or rename a menu item, change it in both `js/settings.js` and the `menu_items` table.
+Run `supabase/site-editing.sql`, then `supabase/menu-treats.sql`, after `setup.sql`. Nic then adds, edits and
+removes treats, photos and pickup days in the dashboard, and `js/live.js` loads them on the website. Uploaded
+photos are in the `menu-photos` Storage bucket. The menu in `js/settings.js` is only a backup.
+
+When you change a script or stylesheet, raise the `?v=` number on it in every HTML page. Otherwise browsers
+can mix old and new files for a few minutes, which can leave a page empty.
