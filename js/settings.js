@@ -1,6 +1,7 @@
 /*
   NIC'S SWEET SPOT: SITE SETTINGS
-  This is the one file to edit for prices, photos, pickup days and the banner.
+  Edit this file for the banner, photos, descriptions and contact details.
+  Prices, sold-out items and pickup days are changed in the dashboard (/admin/).
   Keep the quotes and commas as they are. Save, and the site updates.
 */
 window.SITE = {
@@ -34,7 +35,8 @@ window.SITE = {
   },
 
   /*
-    The menu and prices.
+    The menu. Prices and sold-out items come from the dashboard. The price and
+    available values here are only a backup for when the dashboard can't be reached.
       unit      dozen, each, tray or box
       step      how many the + button adds
       available false marks it sold out and removes it from the order page
@@ -111,6 +113,7 @@ window.SITE = {
   // Theme choices on the order page.
   themes: ["Valentine's Day", "Easter", "Birthday", "Baby / Bridal Shower", "Sports", "Custom"],
 
+  // Everything here except times is set in the dashboard. These are backup values.
   pickup: {
     // Days customers can choose: Sun, Mon, Tue, Wed, Thu, Fri, Sat
     days: ["Wed", "Fri", "Sat", "Sun"],
