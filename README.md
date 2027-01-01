@@ -4,7 +4,7 @@ The bakery website: a home page and an order page. Plain HTML, CSS and JavaScrip
 
 ## Changing the site
 
-Edit `js/settings.js` for the banner, prices, sold-out items, themes, pickup days, gallery photos and contact details. New photos go in `images/`.
+Prices, sold-out items and pickup days are changed in the dashboard at `/admin/`. Edit `js/settings.js` for the banner, themes, descriptions, gallery photos and contact details. New photos go in `images/`.
 
 ## Putting it on GitHub Pages
 
@@ -49,3 +49,16 @@ To connect it:
 
 Totals are estimates sent by the customer's browser, so check them before confirming an order.
 `admin/vendor/supabase.js` is supabase-js 2.121.0.
+
+### Order alerts
+
+`supabase/order-alerts.sql` emails everyone in `staff` when an order arrives, through [Resend](https://resend.com).
+Save the Resend API key in Supabase under Integrations > Vault with the name `resend_api_key`.
+The test sender `onboarding@resend.dev` can only email the address the Resend account was registered with.
+To email anyone else, verify the domain in Resend and change the `from` address in that file.
+
+### Editing the menu and pickup days
+
+Run `supabase/site-editing.sql` after `setup.sql`. Nic then changes prices, sold-out items and pickup
+days in the dashboard, and `js/live.js` loads them on the website. The values in `js/settings.js` are
+only a backup. To add or rename a menu item, change it in both `js/settings.js` and the `menu_items` table.
