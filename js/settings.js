@@ -1,11 +1,11 @@
 /*
   NIC'S SWEET SPOT: SITE SETTINGS
-  Edit this file for the banner, themes, gallery photos and contact details.
-  The menu and pickup days are changed in the dashboard (/admin/).
+  Edit this file for themes and contact details. The menu, pickup days, banner,
+  headline and gallery are changed in the dashboard (/admin/).
   Keep the quotes and commas as they are. Save, and the site updates.
 */
 window.SITE = {
-  // Banner across the top of the home page. Use "" to hide it.
+  // Backup banner. Nic changes the real one in the dashboard.
   announcement: "Now booking Valentine's Day cookie orders — reserve your pickup date early!",
 
   contact: {
@@ -128,7 +128,7 @@ window.SITE = {
     times: ["Morning (9am – 12pm)", "Afternoon (12 – 4pm)", "Evening (4 – 7pm)"]
   },
 
-  // Gallery photos. "All" shows the first 8; each tag becomes a filter button.
+  // Backup gallery. "All" shows the first 8; each tag becomes a filter button.
   gallery: [
     { photo: "images/fall-sunflowers.jpg", tag: "Fall", alt: "Sunflower and leaf cookies" },
     { photo: "images/halloween-platter.jpg", tag: "Halloween", alt: "Halloween platter with pumpkins, ghosts and bats" },

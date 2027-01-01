@@ -11,11 +11,6 @@
     return node;
   }
 
-  // Banner and year
-  if (site.announcement) {
-    $("announce").textContent = site.announcement;
-    $("announce").hidden = false;
-  }
   $("year").textContent = new Date().getFullYear();
 
   // Contact details
@@ -33,10 +28,14 @@
     $("c-facebook").hidden = false;
   }
 
-  // Menu, once the latest prices are in
+  // Everything Nic can change, once the latest version is in
   window.SITE_READY.then(() => {
+    $("announce").textContent = site.announcement;
+    $("announce").hidden = !site.announcement;
+    if (site.headline) $("headline").textContent = site.headline;
     site.menu.forEach(showItem);
-    // The menu changes the page height, so go back to the linked section.
+    showGallery();
+    // All this changes the page height, so go back to the linked section.
     const target = location.hash.length > 1 && $(location.hash.slice(1));
     if (target) target.scrollIntoView({ behavior: "instant" });
   });
@@ -84,15 +83,17 @@
     }
   }
 
-  ["All", ...new Set(site.gallery.map((p) => p.tag))].forEach((tag) => {
-    $("filters").append(
-      el("button", {
-        type: "button",
-        className: "pill",
-        textContent: tag,
-        onclick: () => showPhotos(tag)
-      })
-    );
-  });
-  showPhotos("All");
+  function showGallery() {
+    ["All", ...new Set(site.gallery.map((p) => p.tag))].forEach((tag) => {
+      $("filters").append(
+        el("button", {
+          type: "button",
+          className: "pill",
+          textContent: tag,
+          onclick: () => showPhotos(tag)
+        })
+      );
+    });
+    showPhotos("All");
+  }
 })();
