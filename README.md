@@ -4,7 +4,7 @@ The bakery website: a home page and an order page. Plain HTML, CSS and JavaScrip
 
 ## Changing the site
 
-Prices, sold-out items and pickup days are changed in the dashboard at `/admin/`. Edit `js/settings.js` for the banner, themes, descriptions, gallery photos and contact details. New photos go in `images/`.
+The menu, pickup days, banner, headline and gallery are changed in the dashboard at `/admin/`. Edit `js/settings.js` for themes and contact details. New photos go in `images/`.
 
 ## Putting it on GitHub Pages
 
@@ -62,9 +62,10 @@ It stops after 3 emails per address or 40 in total in a day.
 
 ### Editing the menu and pickup days
 
-Run `supabase/site-editing.sql`, then `supabase/menu-treats.sql`, after `setup.sql`. Nic then adds, edits and
-removes treats, photos and pickup days in the dashboard, and `js/live.js` loads them on the website. Uploaded
-photos are in the `menu-photos` Storage bucket. The menu in `js/settings.js` is only a backup.
+Run `supabase/site-editing.sql`, `supabase/menu-treats.sql` and `supabase/website.sql`, in that order, after
+`setup.sql`. Nic then changes the menu, pickup days, banner, headline and gallery in the dashboard, and
+`js/live.js` loads them on the website. Uploaded photos are in the `menu-photos` Storage bucket. The same
+values in `js/settings.js` are only a backup.
 
 When you change a script or stylesheet, raise the `?v=` number on it in every HTML page. Otherwise browsers
 can mix old and new files for a few minutes, which can leave a page empty.
