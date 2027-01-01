@@ -58,7 +58,11 @@
       <img src="../images/logo.jpg" alt="" width="48" height="48">
       <div><strong>Sweet Spot</strong><span>Hi, Nic!</span></div>
     </div>
-    <a class="side-link" href="#orders" aria-current="page">Orders <span class="count" id="nav-count" hidden></span></a>
+    <div class="side-links">
+      <button class="side-link" type="button" data-page="orders">Orders <span class="count" id="nav-count" hidden></span></button>
+      <button class="side-link" type="button" data-page="menu">Menu and prices</button>
+      <button class="side-link" type="button" data-page="pickup">Pickup days</button>
+    </div>
     <div class="side-foot">
       <a href="../index.html">View my website</a>
       <button class="link" data-sign-out type="button">Sign out</button>
@@ -80,10 +84,53 @@
     <div id="order-list" class="order-list"></div>
     <p class="hint">Customers aren't emailed automatically yet. Use the email link in an order to confirm it. Payment is handled with you directly, not online.</p>
   </main>
+
+  <main class="board" id="menu" hidden>
+    <h1>Menu and prices</h1>
+    <p class="hint">Changes show on your website as soon as you save. Orders you already have keep their old prices.</p>
+    <form id="menu-form" class="sheet">
+      <div id="menu-rows"></div>
+      <p class="message" id="menu-message" role="status" hidden></p>
+      <button class="btn small" id="menu-save" type="submit">Save menu</button>
+    </form>
+  </main>
+
+  <main class="board" id="pickup" hidden>
+    <h1>Pickup days</h1>
+    <p class="hint">Changes show on your website as soon as you save. Orders you already have aren't affected.</p>
+    <form id="pickup-form" class="sheet">
+      <fieldset>
+        <legend>Days customers can choose</legend>
+        <div class="pills" id="pickup-days"></div>
+      </fieldset>
+      <div class="fields">
+        <label class="field">Days of notice you need
+          <input id="notice" type="number" inputmode="numeric" min="0" max="60" step="1" required>
+        </label>
+        <label class="field">Weeks ahead people can book
+          <input id="weeks" type="number" inputmode="numeric" min="1" max="52" step="1" required>
+        </label>
+      </div>
+      <fieldset>
+        <legend>Full or closed dates</legend>
+        <p class="hint">Full dates show as "Full". Closed dates, like a vacation, don't show at all.</p>
+        <div class="add-date">
+          <label class="field">Date <input id="block-date" type="date"></label>
+          <button class="btn ghost small" id="add-full" type="button">Mark full</button>
+          <button class="btn ghost small" id="add-closed" type="button">Mark closed</button>
+        </div>
+        <div id="blocked"></div>
+      </fieldset>
+      <p class="message" id="pickup-message" role="status" hidden></p>
+      <button class="btn small" id="pickup-save" type="submit">Save pickup days</button>
+    </form>
+  </main>
 </div>
 
 <script src="../js/settings.js"></script>
 <script src="vendor/supabase.js"></script>
+<!-- editor.js must load before admin.js, which tells it when Nic is signed in -->
+<script src="editor.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

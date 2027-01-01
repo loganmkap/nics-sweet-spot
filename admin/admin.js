@@ -80,6 +80,7 @@
     say("gate-message", "");
     show("dash");
     loadOrders();
+    document.dispatchEvent(new CustomEvent("dashboard-open", { detail: db }));
   }
 
   db.auth.onAuthStateChange((event, session) => {
@@ -144,7 +145,10 @@
 
   /* ---------- Orders ---------- */
 
-  const money = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const money = (n) => "$" + Number(n).toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2,
+    maximumFractionDigits: 2
+  });
   function dateLabel(iso) {
     const [y, m, d] = iso.split("-").map(Number);
     return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
