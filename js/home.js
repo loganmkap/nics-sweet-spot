@@ -2,6 +2,8 @@
   const site = window.SITE;
   const $ = (id) => document.getElementById(id);
 
+  const CAMERA = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
+
   // Build an element with text set safely.
   function el(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props || {});
@@ -48,7 +50,7 @@
     card.append(
       item.photo
         ? el("img", { loading: "lazy", src: item.photo, alt: item.alt })
-        : el("div", { className: "no-photo", textContent: "Photo coming soon" })
+        : el("div", { className: "no-photo", innerHTML: CAMERA + "Photo coming soon" })
     );
 
     const price = window.money(item.price) + (item.unit === "each" ? " each" : " / " + item.unit);

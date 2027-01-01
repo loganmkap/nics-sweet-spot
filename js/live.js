@@ -1,6 +1,6 @@
 /*
-  Loads the prices, sold-out items and pickup days that Nic set in the dashboard,
-  and puts them over the starting values in settings.js.
+  Loads the menu and pickup days that Nic set in the dashboard, in place of the
+  backup values in settings.js.
   If they can't be loaded within a few seconds, the page uses settings.js.
 */
 window.money = (n) => "$" + (Number.isInteger(Number(n)) ? Number(n) : Number(n).toFixed(2));
@@ -19,12 +19,17 @@ window.SITE_READY = (async function () {
   };
   try {
     const [items, [rules]] = await Promise.all([
-      read("menu_items?select=id,price,available"),
+      read("menu_items?select=*&order=sort"),
       read("pickup_settings?select=*")
     ]);
-    menu.forEach((item) => {
-      const saved = items.find((i) => i.id === item.id);
-      if (saved) Object.assign(item, { price: Number(saved.price), available: saved.available });
+    window.SITE.menu = items.map((item) => {
+      const backup = menu.find((m) => m.id === item.id);
+      return {
+        ...item,
+        price: Number(item.price),
+        photo: item.photo.replace("uploads/", backend.url + "/storage/v1/object/public/menu-photos/"),
+        alt: backup && backup.photo === item.photo ? backup.alt : item.name
+      };
     });
     if (rules) {
       Object.assign(pickup, {
