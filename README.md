@@ -67,5 +67,11 @@ Run `supabase/site-editing.sql`, `supabase/menu-treats.sql` and `supabase/websit
 `js/live.js` loads them on the website. Uploaded photos are in the `menu-photos` Storage bucket. The same
 values in `js/settings.js` are only a backup.
 
+### Invoices
+
+Run `supabase/invoices.sql` after `customer-confirmations.sql`. Nic creates, emails and marks invoices paid on
+the Invoices page in the dashboard, and sets there how customers can pay. Nothing is paid online. Emails go out
+through the same Resend account as the order emails.
+
 When you change a script or stylesheet, raise the `?v=` number on it in every HTML page. Otherwise browsers
 can mix old and new files for a few minutes, which can leave a page empty.
