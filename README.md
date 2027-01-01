@@ -73,5 +73,7 @@ Run `supabase/invoices.sql` after `customer-confirmations.sql`. Nic creates, ema
 the Invoices page in the dashboard, and sets there how customers can pay. Nothing is paid online. Emails go out
 through the same Resend account as the order emails.
 
+Then run `supabase/invoice-drafts.sql`. It makes a draft invoice when an order is confirmed. Nic sends it.
+
 When you change a script or stylesheet, raise the `?v=` number on it in every HTML page. Otherwise browsers
 can mix old and new files for a few minutes, which can leave a page empty.
