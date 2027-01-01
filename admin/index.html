@@ -10,8 +10,8 @@
 <link rel="icon" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="../css/style.css?v=6">
-<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -83,7 +83,7 @@
     <div class="pills" id="views" role="group" aria-label="Which orders to show"></div>
     <p class="message" id="board-message" role="status" hidden></p>
     <div id="order-list" class="order-list"></div>
-    <p class="hint">Customers get an automatic email saying you got their order. Use the email link in an order to confirm it with them. To ask for payment, open an order and press Invoice this order. Customers pay you directly, not online.</p>
+    <p class="hint">Customers get an automatic email saying you got their order. Use the email link in an order to confirm it with them. Confirming an order also makes a draft invoice, which you check and send on the Invoices page. Customers pay you directly, not online.</p>
   </main>
 
   <main class="board" id="invoices" hidden>
@@ -95,7 +95,7 @@
       <div><span>Waiting to be paid</span><strong id="inv-waiting" class="berry">$0.00</strong><span id="inv-waiting-count">0 invoices</span></div>
       <div><span>Overdue</span><strong id="inv-overdue">$0.00</strong><span>Past the due date</span></div>
       <div><span id="inv-month">Collected this month</span><strong id="inv-collected">$0.00</strong><span>Marked paid</span></div>
-      <div><span>Drafts to send</span><strong id="inv-drafts">0</strong><span>Customers can't see these</span></div>
+      <div><span>Drafts to send</span><strong id="inv-drafts">0</strong><span>Not sent to customers yet</span></div>
     </div>
     <div class="pills" id="invoice-views" role="group" aria-label="Which invoices to show"></div>
     <p class="message" id="invoice-message" role="status" hidden></p>
@@ -119,7 +119,7 @@
       <p class="message" id="ways-message" role="status" hidden></p>
       <button class="btn small" id="ways-save" type="submit" disabled>Save</button>
     </form>
-    <p class="hint">An invoice made from an order has the same number as the order.</p>
+    <p class="hint">When you confirm an order, a draft invoice is made for you with the same number. Check the price, then send it.</p>
   </main>
 
   <dialog id="invoice-dialog" class="wide-dialog" aria-labelledby="edit-title">
@@ -322,11 +322,11 @@
   </dialog>
 </div>
 
-<script src="../js/settings.js?v=6"></script>
-<script src="vendor/supabase.js?v=6"></script>
+<script src="../js/settings.js?v=7"></script>
+<script src="vendor/supabase.js?v=7"></script>
 <!-- These must load before admin.js, which tells them when Nic is signed in -->
-<script src="editor.js?v=6"></script>
-<script src="invoices.js?v=6"></script>
-<script src="admin.js?v=6"></script>
+<script src="editor.js?v=7"></script>
+<script src="invoices.js?v=7"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>

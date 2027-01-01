@@ -172,10 +172,20 @@
     if (error || !data.length) {
       say("board-message", "Order #" + order.id + " wasn't changed. Please try again.");
     } else {
+      const wasOpen = order.status !== "new" && order.status !== "cancelled";
       order.status = select.value;
       say("board-message", "");
+      if (!wasOpen && order.status !== "new" && order.status !== "cancelled") await tellDraft(order.id);
     }
     draw();
+  }
+
+  // The database makes a draft invoice when an order is confirmed. See invoice-drafts.sql.
+  async function tellDraft(id) {
+    const { data } = await db.from("invoices").select("order_id, status").eq("order_id", id);
+    if ((data || []).some((v) => v.order_id === id && v.status === "draft")) {
+      say("board-message", "A draft invoice for order #" + id + " is ready on the Invoices page. Check it, then send it.", true);
+    }
   }
 
   function card(order) {
