@@ -1,0 +1,89 @@
+(function () {
+  const site = window.SITE;
+  const $ = (id) => document.getElementById(id);
+
+  // Build an element with text set safely.
+  function el(tag, props, ...children) {
+    const node = Object.assign(document.createElement(tag), props || {});
+    node.append(...children);
+    return node;
+  }
+
+  // Banner and year
+  if (site.announcement) {
+    $("announce").textContent = site.announcement;
+    $("announce").hidden = false;
+  }
+  $("year").textContent = new Date().getFullYear();
+
+  // Contact details
+  const { email, phone, instagram, facebook } = site.contact;
+  $("c-email").href = "mailto:" + email;
+  $("c-email").querySelector("strong").textContent = email;
+  $("c-phone").href = "tel:+1" + phone.replace(/\D/g, "");
+  $("c-phone").querySelector("strong").textContent = phone;
+  $("c-instagram").querySelector("strong").textContent = "@" + instagram;
+  document.querySelectorAll("[data-instagram]").forEach((a) => {
+    a.href = "https://www.instagram.com/" + instagram;
+  });
+  if (facebook) {
+    $("c-facebook").href = facebook;
+    $("c-facebook").hidden = false;
+  }
+
+  // Menu
+  site.menu.forEach((item) => {
+    const card = el(item.available ? "a" : "div", {
+      className: "menu-card" + (item.available ? "" : " sold-out")
+    });
+    if (item.available) card.href = "order.html?add=" + encodeURIComponent(item.id);
+
+    card.append(
+      item.photo
+        ? el("img", { loading: "lazy", src: item.photo, alt: item.alt })
+        : el("div", { className: "no-photo", textContent: "Photo coming soon" })
+    );
+
+    const price = "$" + item.price + (item.unit === "each" ? " each" : " / " + item.unit);
+    card.append(
+      el("div", { className: "body" },
+        el("div", { className: "row" },
+          el("h3", { textContent: item.name }),
+          el("span", { className: "price", textContent: item.available ? price : "Sold out" })
+        ),
+        el("p", { textContent: item.description })
+      )
+    );
+    $("menu-grid").append(card);
+  });
+
+  // Gallery
+  function showPhotos(tag) {
+    const photos = tag === "All"
+      ? site.gallery.slice(0, 8)
+      : site.gallery.filter((p) => p.tag === tag);
+    $("photos").replaceChildren(
+      ...photos.map((p) =>
+        el("figure", null,
+          el("img", { loading: "lazy", src: p.photo, alt: p.alt }),
+          el("figcaption", { textContent: p.tag })
+        )
+      )
+    );
+    for (const button of $("filters").children) {
+      button.setAttribute("aria-pressed", String(button.textContent === tag));
+    }
+  }
+
+  ["All", ...new Set(site.gallery.map((p) => p.tag))].forEach((tag) => {
+    $("filters").append(
+      el("button", {
+        type: "button",
+        className: "pill",
+        textContent: tag,
+        onclick: () => showPhotos(tag)
+      })
+    );
+  });
+  showPhotos("All");
+})();
