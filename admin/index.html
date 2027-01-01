@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://nicssweetspot.com https://*.supabase.co; connect-src 'self' https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Nic's dashboard</title>
 <link rel="icon" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="../css/style.css?v=7">
-<link rel="stylesheet" href="admin.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=8">
+<link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body>
 
@@ -162,11 +162,12 @@
     </form>
   </dialog>
 
-  <dialog id="send-dialog" aria-labelledby="send-title">
+  <dialog id="send-dialog" class="wide-dialog" aria-labelledby="send-title">
     <div class="dialog-body">
       <h2 id="send-title">Send invoice</h2>
       <p class="send-head"><strong>To:</strong> <span id="send-to"></span><br><strong>Subject:</strong> <span id="send-subject"></span></p>
-      <div class="send-text" id="send-text" tabindex="0" role="region" aria-label="Email preview"></div>
+      <!-- sandbox: the preview can't run anything or open links -->
+      <iframe class="send-text" id="send-text" title="Email preview" sandbox></iframe>
       <p class="message" id="send-message" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="btn small" id="send-now" type="button">Send invoice</button>
@@ -322,11 +323,11 @@
   </dialog>
 </div>
 
-<script src="../js/settings.js?v=7"></script>
-<script src="vendor/supabase.js?v=7"></script>
+<script src="../js/settings.js?v=8"></script>
+<script src="vendor/supabase.js?v=8"></script>
 <!-- These must load before admin.js, which tells them when Nic is signed in -->
-<script src="editor.js?v=7"></script>
-<script src="invoices.js?v=7"></script>
-<script src="admin.js?v=7"></script>
+<script src="editor.js?v=8"></script>
+<script src="invoices.js?v=8"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>

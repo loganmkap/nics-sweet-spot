@@ -308,10 +308,10 @@
     $("send-title").textContent = KINDS[kind] + (kind === "receipt" ? " for #" : " #") + invoice.id;
     $("send-to").textContent = data.to[0];
     $("send-subject").textContent = data.subject;
-    $("send-text").textContent = data.text;
     $("send-now").textContent = KINDS[kind];
     $("send-dialog").showModal();
-    $("send-text").scrollTop = 0;
+    // Filled in once the window is open: a hidden frame can stay blank.
+    $("send-text").srcdoc = data.html;
   }
   $("send-cancel").onclick = () => $("send-dialog").close();
 
@@ -424,6 +424,7 @@
     invoices = [];
     orders = [];
     $("invoice-rows").replaceChildren();
+    $("send-text").srcdoc = "";
     ["invoice-dialog", "send-dialog", "paid-dialog"].forEach((id) => $(id).close());
   });
   let opening = null;
