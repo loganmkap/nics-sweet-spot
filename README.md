@@ -54,8 +54,11 @@ Totals are estimates sent by the customer's browser, so check them before confir
 
 `supabase/order-alerts.sql` emails everyone in `staff` when an order arrives, through [Resend](https://resend.com).
 Save the Resend API key in Supabase under Integrations > Vault with the name `resend_api_key`.
-The test sender `onboarding@resend.dev` can only email the address the Resend account was registered with.
-To email anyone else, verify the domain in Resend and change the `from` address in that file.
+Emails come from `orders@nicssweetspot.com`, so the domain must stay verified in Resend. Its DNS records are
+`resend._domainkey`, `rsend` and `send`. There is no inbox at that address.
+
+`supabase/customer-confirmations.sql` emails the customer a copy of their order. Replies go to Nic's Gmail.
+It stops after 3 emails per address or 40 in total in a day.
 
 ### Editing the menu and pickup days
 
